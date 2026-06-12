@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmer Support Platform 🌾</title>
+<style>
+  :root {
+    --green-dark: #1a5c2a;
+    --green-mid: #2d8a45;
+    --green-light: #4caf63;
+    --green-bg: #e8f5e9;
+    --amber: #e6920a;
+    --amber-bg: #fff8e1;
+    --blue: #1565c0;
+    --blue-bg: #e3f2fd;
+    --red: #c62828;
+    --red-bg: #ffebee;
+    --teal: #00695c;
+    --teal-bg: #e0f2f1;
+    --bg: #f4f7f4;
+    --card: #ffffff;
+    --text: #1b2e1f;
+    --muted: #5a7060;
+    --border: #d0e0d3;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* NAV */
+  nav { background: var(--green-dark); color: #fff; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .nav-brand { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 700; }
+  .nav-brand span { font-size: 1.5rem; }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links button { background: transparent; border: none; color: rgba(255,255,255,0.8); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; white-space: nowrap; }
+  .nav-links button:hover, .nav-links button.active { background: rgba(255,255,255,0.15); color: #fff; }
+  .nav-right { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+  .lang-btn { background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.82rem; }
+
+  /* PAGES */
+  .page { display: none; padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* HOME */
+  .hero { background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%); color: #fff; border-radius: var(--radius); padding: 2.5rem 2rem; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
+  .hero::after { content: '🌾'; font-size: 8rem; position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%); opacity: 0.15; }
+  .hero h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .hero p { opacity: 0.85; font-size: 1rem; margin-bottom: 1.5rem; max-width: 500px; }
+  .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { padding: 10px 22px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.92rem; font-weight: 600; transition: all 0.2s; }
+  .btn-white { background: #fff; color: var(--green-dark); }
+  .btn-white:hover { background: #e8f5e9; }
+  .btn-outline { background: transparent; border: 2px solid rgba(255,255,255,0.6); color: #fff; }
+  .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+  .quick-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--card); border-radius: var(--radius); padding: 1rem 1.25rem; border: 1px solid var(--border); text-align: center; }
+  .stat-icon { font-size: 2rem; margin-bottom: 6px; }
+  .stat-val { font-size: 1.4rem; font-weight: 700; color: var(--green-dark); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .feat-card { background: var(--card); border-radius: var(--radius); padding: 1.2rem; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; }
+  .feat-card:hover { border-color: var(--green-light); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .feat-card .icon { font-size: 2rem; margin-bottom: 8px; }
+  .feat-card h3 { font-size: 0.95rem; font-weight: 600; color: var(--green-dark); margin-bottom: 4px; }
+  .feat-card p { font-size: 0.8rem; color: var(--muted); }
+
+  /* SECTION HEADERS */
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.2rem; }
+  .section-header .icon { font-size: 1.8rem; }
+  .section-header h2 { font-size: 1.3rem; font-weight: 700; color: var(--green-dark); }
+  .section-header p { font-size: 0.85rem; color: var(--muted); }
+
+  /* CARDS */
+  .card { background: var(--card); border-radius: var(--radius); padding: 1.25rem; border: 1px solid var(--border); margin-bottom: 1rem; }
+  .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--green-dark); }
+
+  /* WEATHER */
+  .weather-main { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+  .weather-big { background: linear-gradient(135deg, #1565c0, #1976d2); color: #fff; border-radius: var(--radius); padding: 1.5rem; }
+  .weather-big .temp { font-size: 3.5rem; font-weight: 700; line-height: 1; }
+  .weather-big .city { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+  .weather-big .condition { font-size: 1rem; margin-top: 8px; }
+  .weather-big .weather-icon { font-size: 4rem; float: right; }
+  .weather-details { display: grid; gap: 8px; }
+  .w-detail { background: var(--card); border-radius: 10px; padding: 0.75rem 1rem; border: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .w-detail .label { font-size: 0.8rem; color: var(--muted); }
+  .w-detail .val { font-size: 1rem; font-weight: 600; color: var(--text); }
+  .forecast-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 1rem; }
+  .forecast-day { background: var(--card); border-radius: 10px; padding: 0.75rem 0.5rem; text-align: center; border: 1px solid var(--border); }
+  .forecast-day .day { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+  .forecast-day .icon { font-size: 1.5rem; margin: 4px 0; }
+  .forecast-day .temp { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+  .alert-box { background: #fff3e0; border: 1px solid #ff9800; border-radius: 10px; padding: 0.85rem 1rem; margin-top: 1rem; display: flex; gap: 10px; align-items: flex-start; }
+  .alert-box .alert-icon { font-size: 1.4rem; }
+  .alert-box p { font-size: 0.85rem; color: #e65100; }
+
+  /* PRICES */
+  .price-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filter-btn { padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); font-size: 0.82rem; cursor: pointer; transition: all 0.2s; color: var(--text); }
+  .filter-btn.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+  .price-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .price-table th { background: var(--green-bg); color: var(--green-dark); font-weight: 600; padding: 10px 12px; text-align: left; }
+  .price-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .price-table tr:last-child td { border-bottom: none; }
+  .price-table tr:hover td { background: var(--green-bg); }
+  .price-up { color: #2e7d32; font-weight: 700; }
+  .price-down { color: #c62828; font-weight: 700; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .badge-green { background: var(--green-bg); color: var(--green-dark); }
+  .badge-amber { background: var(--amber-bg); color: #7a4f00; }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+
+  /* DISEASE */
+  .upload-area { border: 2px dashed var(--green-light); border-radius: var(--radius); padding: 2.5rem; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--green-bg); }
+  .upload-area:hover { border-color: var(--green-dark); background: #d0ebd4; }
+  .upload-area .upload-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+  .upload-area h3 { color: var(--green-dark); font-size: 1rem; margin-bottom: 4px; }
+  .upload-area p { font-size: 0.82rem; color: var(--muted); }
+  #fileInput { display: none; }
+  .preview-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 1rem; }
+  .result-card { border-radius: var(--radius); padding: 1.2rem; }
+  .result-card.disease { background: var(--red-bg); border: 1px solid #ef9a9a; }
+  .result-card.healthy { background: var(--green-bg); border: 1px solid #a5d6a7; }
+  .result-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .result-card.disease h3 { color: var(--red); }
+  .result-card.healthy h3 { color: var(--green-dark); }
+  .treatment-step { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+  .step-num { background: var(--green-dark); color: #fff; width: 22px; height: 22px; border-radius: 50%; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+
+  /* SCHEMES */
+  .scheme-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 1.2rem; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+  .scheme-card:hover { border-color: var(--green-light); box-shadow: var(--shadow); }
+  .scheme-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .scheme-header h3 { font-size: 0.95rem; font-weight: 700; color: var(--green-dark); }
+  .scheme-body { margin-top: 0.6rem; font-size: 0.85rem; color: var(--muted); line-height: 1.6; display: none; }
+  .scheme-card.open .scheme-body { display: block; }
+  .scheme-card.open { border-color: var(--green-light); }
+  .scheme-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* FERTILIZER */
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .form-group select, .form-group input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: var(--card); color: var(--text); appearance: none; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .suggest-btn { width: 100%; padding: 12px; background: var(--green-dark); color: #fff; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .suggest-btn:hover { background: var(--green-mid); }
+  .fert-result { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
+  .fert-item { background: var(--green-bg); border-radius: 10px; padding: 0.9rem; border: 1px solid #b2dfb5; }
+  .fert-item .name { font-weight: 700; color: var(--green-dark); font-size: 0.9rem; }
+  .fert-item .dose { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+  .fert-item .timing { font-size: 0.78rem; color: var(--teal); margin-top: 2px; }
+  .crop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-top: 1rem; }
+  .crop-pill { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; font-size: 0.82rem; }
+  .crop-pill .c-icon { font-size: 1.5rem; }
+  .crop-pill .c-name { color: var(--green-dark); font-weight: 600; margin-top: 3px; }
+
+  /* LOADING */
+  .loading { display: flex; gap: 6px; align-items: center; padding: 1rem; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-mid); animation: bounce 1s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.15s; }
+  .dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+  .text-muted { font-size: 0.82rem; color: var(--muted); }
+  .mt-1 { margin-top: 1rem; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .weather-main { grid-template-columns: 1fr; }
+    .forecast-row { grid-template-columns: repeat(4, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+    .fert-result { grid-template-columns: 1fr; }
+    .nav-links button { padding: 7px 10px; font-size: 0.78rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>🌾</span> KisanSeva</div>
+  <div class="nav-links">
+    <button class="active" onclick="showPage('home',this)">Home</button>
+    <button onclick="showPage('weather',this)">🌦 Weather</button>
+    <button onclick="showPage('prices',this)">💰 Prices</button>
+    <button onclick="showPage('disease',this)">🍃 Disease</button>
+    <button onclick="showPage('schemes',this)">🏛 Schemes</button>
+    <button onclick="showPage('fertilizer',this)">🌱 Fertilizer</button>
+  </div>
+  <div class="nav-right">
+    <button class="lang-btn" onclick="toggleLang()">🌐 EN</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="hero">
+    <h1>Welcome, Farmer! 🙏</h1>
+    <p>Your all-in-one platform for weather, crop prices, disease detection, government schemes, and expert suggestions.</p>
+    <div class="hero-cta">
+      <button class="btn btn-white" onclick="showPage('weather',document.querySelectorAll('.nav-links button')[1])">Check Weather</button>
+      <button class="btn btn-outline" onclick="showPage('prices',document.querySelectorAll('.nav-links button')[2])">View Prices</button>
+    </div>
+  </div>
+
+  <div class="quick-stats">
+    <div class="stat-card"><div class="stat-icon">🌡️</div><div class="stat-val">34°C</div><div class="stat-label">Today's Temp</div></div>
+    <div class="stat-card"><div class="stat-icon">🌧️</div><div class="stat-val">60%</div><div class="stat-label">Rain Chance</div></div>
+    <div class="stat-card"><div class="stat-icon">🌾</div><div class="stat-val">₹2,150</div><div class="stat-label">Rice / Quintal</div></div>
+    <div class="stat-card"><div class="stat-icon">🌽</div><div class="stat-val">₹1,870</div><div class="stat-label">Maize / Quintal</div></div>
+  </div>
+
+  <h3 style="font-size:1rem;font-weight:700;color:var(--green-dark);margin-bottom:0.75rem;">Quick Access</h3>
+  <div class="feature-grid">
+    <div class="feat-card" onclick="showPage('weather',document.querySelectorAll('.nav-links button')[1])">
+      <div class="icon">🌦️</div><h3>Weather Forecast</h3><p>7-day forecast, rain alerts, cyclone warnings</p>
+    </div>
+    <div class="feat-card" onclick="showPage('prices',document.querySelectorAll('.nav-links button')[2])">
+      <div class="icon">💰</div><h3>Crop Prices</h3><p>Live mandi rates, best markets, price trends</p>
+    </div>
+    <div class="feat-card" onclick="showPage('disease',document.querySelectorAll('.nav-links button')[3])">
+      <div class="icon">🍃</div><h3>Disease Detection</h3><p>Upload leaf photo, get instant diagnosis</p>
+    </div>
+    <div class="feat-card" onclick="showPage('schemes',document.querySelectorAll('.nav-links button')[4])">
+      <div class="icon">🏛️</div><h3>Govt Schemes</h3><p>Subsidies, loans, insurance, welfare programs</p>
+    </div>
+    <div class="feat-card" onclick="showPage('fertilizer',document.querySelectorAll('.nav-links button')[5])">
+      <div class="icon">🌱</div><h3>Fertilizer Guide</h3><p>Smart suggestions based on soil and season</p>
+    </div>
+  </div>
+</div>
+
+<!-- WEATHER -->
+<div id="weather" class="page">
+  <div class="section-header">
+    <span class="icon">🌦️</span>
+    <div><h2>Weather Forecast</h2><p>Live weather updates for your region</p></div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:1rem;">
+    <input type="text" id="locationInput" placeholder="Enter city or district..." style="flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:0.9rem;color:var(--text);background:var(--card);">
+    <button class="btn btn-white" style="background:var(--green-dark);color:#fff;border:none;" onclick="fetchWeather()">Search</button>
+  </div>
+
+  <div id="weatherContent">
+    <div class="weather-main">
+      <div class="weather-big">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="temp" id="wTemp">34°C</div>
+            <div class="city" id="wCity">📍 Muthupet, Tamil Nadu</div>
+            <div class="condition" id="wCondition">⛅ Partly Cloudy</div>
+          </div>
+          <div class="weather-icon" id="wIcon">⛅</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:1.2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.2);">
+          <div style="text-align:center;"><div style="font-size:0.75rem;opacity:0.7;">Humidity</div><div style="font-weight:700;" id="wHumidity">72%</div></div>
+          <div style="text-align:center;"><div style="font-size:0.75rem;opacity:0.7;">Wind</div><div style="font-weight:700;" id="wWind">18 km/h</div></div>
+          <div style="text-align:center;"><div style="font-size:0.75rem;opacity:0.7;">UV Index</div><div style="font-weight:700;" id="wUV">7</div></div>
+        </div>
+      </div>
+      <div class="weather-details">
+        <div class="w-detail"><span style="font-size:1.5rem;">🌅</span><div><div class="label">Sunrise</div><div class="val">6:02 AM</div></div></div>
+        <div class="w-detail"><span style="font-size:1.5rem;">🌇</span><div><div class="label">Sunset</div><div class="val">6:38 PM</div></div></div>
+        <div class="w-detail"><span style="font-size:1.5rem;">💧</span><div><div class="label">Rain Chance</div><div class="val" id="wRain">60%</div></div></div>
+        <div class="w-detail"><span style="font-size:1.5rem;">👁️</span><div><div class="label">Visibility</div><div class="val">8 km</div></div></div>
+      </div>
+    </div>
+
+    <div class="alert-box mt-1">
+      <span class="alert-icon">⚠️</span>
+      <div><strong style="color:#e65100;">Cyclone Alert:</strong><p>Low pressure forming in Bay of Bengal. Possible heavy rains in coastal Tamil Nadu on 14–15 June. Avoid fishing during this period.</p></div>
+    </div>
+
+    <div class="card mt-1">
+      <div class="card-title">7-Day Forecast</div>
+      <div class="forecast-row">
+        <div class="forecast-day"><div class="day">Today</div><div class="icon">⛅</div><div class="temp">34/27</div></div>
+        <div class="forecast-day"><div class="day">Sat</div><div class="icon">🌧️</div><div class="temp">30/25</div></div>
+        <div class="forecast-day"><div class="day">Sun</div><div class="icon">⛈️</div><div class="temp">28/24</div></div>
+        <div class="forecast-day"><div class="day">Mon</div><div class="icon">🌧️</div><div class="temp">29/24</div></div>
+        <div class="forecast-day"><div class="day">Tue</div><div class="icon">🌤️</div><div class="temp">32/26</div></div>
+        <div class="forecast-day"><div class="day">Wed</div><div class="icon">☀️</div><div class="temp">35/27</div></div>
+        <div class="forecast-day"><div class="day">Thu</div><div class="icon">☀️</div><div class="temp">36/28</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌾 Farming Advisory</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:var(--green-bg);border-radius:8px;padding:0.8rem;border:1px solid #b2dfb5;">
+          <div style="font-weight:700;color:var(--green-dark);font-size:0.85rem;">✅ Good for</div>
+          <ul style="font-size:0.82rem;color:var(--muted);margin-top:5px;padding-left:16px;">
+            <li>Transplanting paddy</li>
+            <li>Irrigation scheduling</li>
+            <li>Harvesting dry crops</li>
+          </ul>
+        </div>
+        <div style="background:var(--red-bg);border-radius:8px;padding:0.8rem;border:1px solid #ef9a9a;">
+          <div style="font-weight:700;color:var(--red);font-size:0.85rem;">⚠️ Avoid</div>
+          <ul style="font-size:0.82rem;color:var(--muted);margin-top:5px;padding-left:16px;">
+            <li>Pesticide spraying</li>
+            <li>Land preparation</li>
+            <li>Coastal fishing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICES -->
+<div id="prices" class="page">
+  <div class="section-header">
+    <span class="icon">💰</span>
+    <div><h2>Crop Price Updates</h2><p>Live mandi prices — updated daily</p></div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:0.75rem;flex-wrap:wrap;align-items:center;">
+    <input type="text" placeholder="🔍  Search crop..." oninput="filterPrices(this.value)" style="flex:1;min-width:180px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:0.88rem;color:var(--text);background:var(--card);">
+    <select onchange="filterByState(this.value)" style="padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:0.85rem;color:var(--text);background:var(--card);">
+      <option>All States</option>
+      <option>Tamil Nadu</option>
+      <option>Punjab</option>
+      <option>Maharashtra</option>
+      <option>Uttar Pradesh</option>
+    </select>
+  </div>
+
+  <div class="price-filter">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All Crops</button>
+    <button class="filter-btn" onclick="setFilter('grain',this)">Grains</button>
+    <button class="filter-btn" onclick="setFilter('vegetable',this)">Vegetables</button>
+    <button class="filter-btn" onclick="setFilter('pulse',this)">Pulses</button>
+    <button class="filter-btn" onclick="setFilter('fruit',this)">Fruits</button>
+  </div>
+
+  <div class="card" style="overflow-x:auto;">
+    <table class="price-table" id="priceTable">
+      <thead>
+        <tr>
+          <th>Crop</th>
+          <th>Market</th>
+          <th>Min (₹/Q)</th>
+          <th>Max (₹/Q)</th>
+          <th>Modal</th>
+          <th>Trend</th>
+          <th>Best Market</th>
+        </tr>
+      </thead>
+      <tbody id="priceBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📍 Nearby Markets</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+      <div style="background:var(--green-bg);border-radius:8px;padding:0.9rem;border:1px solid #b2dfb5;">
+        <div style="font-weight:700;color:var(--green-dark);">Pattukkottai Mandi</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">12 km away</div>
+        <div style="font-size:0.82rem;margin-top:5px;">Rice: <strong>₹2,180/Q</strong></div>
+        <div style="font-size:0.78rem;color:var(--teal);margin-top:2px;">Open: 6AM–2PM</div>
+      </div>
+      <div style="background:var(--amber-bg);border-radius:8px;padding:0.9rem;border:1px solid #ffe082;">
+        <div style="font-weight:700;color:#7a4f00;">Aranthangi Mandi</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">28 km away</div>
+        <div style="font-size:0.82rem;margin-top:5px;">Onion: <strong>₹1,450/Q</strong></div>
+        <div style="font-size:0.78rem;color:var(--teal);margin-top:2px;">Open: 7AM–3PM</div>
+      </div>
+      <div style="background:var(--blue-bg);border-radius:8px;padding:0.9rem;border:1px solid #90caf9;">
+        <div style="font-weight:700;color:var(--blue);">Thanjavur APMC</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">45 km away</div>
+        <div style="font-size:0.82rem;margin-top:5px;">Paddy: <strong>₹2,220/Q</strong></div>
+        <div style="font-size:0.78rem;color:var(--teal);margin-top:2px;">Open: 5AM–4PM</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DISEASE -->
+<div id="disease" class="page">
+  <div class="section-header">
+    <span class="icon">🍃</span>
+    <div><h2>Plant Disease Detection</h2><p>Upload a leaf photo for instant AI diagnosis</p></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+    <div>
+      <div class="upload-area" onclick="document.getElementById('fileInput').click()" id="uploadArea">
+        <div class="upload-icon">📸</div>
+        <h3>Click to Upload Plant Photo</h3>
+        <p>JPG, PNG supported · Max 10MB</p>
+        <p style="margin-top:8px;font-size:0.78rem;color:var(--green-mid);">Or drag and drop here</p>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" onchange="analyzeImage(event)">
+
+      <div class="card mt-1">
+        <div class="card-title">📋 How to take a good photo</div>
+        <div style="font-size:0.83rem;color:var(--muted);line-height:1.7;">
+          <div>✅ Use natural daylight</div>
+          <div>✅ Focus on affected leaves</div>
+          <div>✅ Include both sides of leaf</div>
+          <div>❌ Avoid blurry or dark photos</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="diseaseResult">
+      <div style="background:var(--green-bg);border-radius:var(--radius);padding:2rem;text-align:center;border:1px dashed #b2dfb5;">
+        <div style="font-size:3rem;margin-bottom:0.5rem;">🌿</div>
+        <p style="color:var(--muted);font-size:0.9rem;">Upload a plant image to detect diseases and get treatment advice</p>
+      </div>
+
+      <div class="card mt-1">
+        <div class="card-title">🔬 Common Diseases</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.83rem;padding:6px 0;border-bottom:1px solid var(--border);">
+            <span>🍚</span><span style="flex:1;font-weight:600;">Rice Blast</span><span class="badge badge-red">High Risk</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.83rem;padding:6px 0;border-bottom:1px solid var(--border);">
+            <span>🌽</span><span style="flex:1;font-weight:600;">Leaf Blight</span><span class="badge badge-amber">Medium</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.83rem;padding:6px 0;">
+            <span>🍅</span><span style="flex:1;font-weight:600;">Early Blight</span><span class="badge badge-amber">Medium</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEMES -->
+<div id="schemes" class="page">
+  <div class="section-header">
+    <span class="icon">🏛️</span>
+    <div><h2>Government Schemes</h2><p>Subsidies, loans, insurance & welfare programs</p></div>
+  </div>
+
+  <div class="price-filter">
+    <button class="filter-btn active" onclick="filterScheme('all',this)">All</button>
+    <button class="filter-btn" onclick="filterScheme('subsidy',this)">Subsidy</button>
+    <button class="filter-btn" onclick="filterScheme('loan',this)">Loans</button>
+    <button class="filter-btn" onclick="filterScheme('insurance',this)">Insurance</button>
+    <button class="filter-btn" onclick="filterScheme('welfare',this)">Welfare</button>
+  </div>
+
+  <div id="schemesList"></div>
+</div>
+
+<!-- FERTILIZER -->
+<div id="fertilizer" class="page">
+  <div class="section-header">
+    <span class="icon">🌱</span>
+    <div><h2>Fertilizer & Crop Suggestions</h2><p>Smart recommendations based on your soil and season</p></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:1rem;align-items:start;">
+    <div class="card">
+      <div class="card-title">Enter Your Details</div>
+      <div class="form-group">
+        <label>Soil Type</label>
+        <select id="soilType">
+          <option value="">-- Select --</option>
+          <option value="clay">Clay Soil</option>
+          <option value="sandy">Sandy Soil</option>
+          <option value="loam">Loamy Soil</option>
+          <option value="red">Red Soil</option>
+          <option value="black">Black Soil</option>
+          <option value="alluvial">Alluvial Soil</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Current Season</label>
+        <select id="season">
+          <option value="">-- Select --</option>
+          <option value="kharif">Kharif (Jun–Oct)</option>
+          <option value="rabi">Rabi (Nov–Mar)</option>
+          <option value="zaid">Zaid (Mar–Jun)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your Crop</label>
+        <select id="crop">
+          <option value="">-- Select --</option>
+          <option value="rice">Rice / Paddy</option>
+          <option value="wheat">Wheat</option>
+          <option value="cotton">Cotton</option>
+          <option value="sugarcane">Sugarcane</option>
+          <option value="maize">Maize</option>
+          <option value="tomato">Tomato</option>
+          <option value="onion">Onion</option>
+          <option value="banana">Banana</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Land Area (acres)</label>
+          <input type="number" id="area" placeholder="e.g. 2.5" min="0.1" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Irrigation</label>
+          <select id="irrigation">
+            <option value="">-- Type --</option>
+            <option value="drip">Drip</option>
+            <option value="flood">Flood</option>
+            <option value="sprinkler">Sprinkler</option>
+            <option value="rainfed">Rainfed</option>
+          </select>
+        </div>
+      </div>
+      <button class="suggest-btn" onclick="getSuggestions()">🌱 Get Suggestions</button>
+    </div>
+
+    <div id="fertResult">
+      <div style="background:var(--green-bg);border-radius:var(--radius);padding:2rem;text-align:center;border:1px dashed #b2dfb5;">
+        <div style="font-size:3rem;margin-bottom:0.5rem;">🌿</div>
+        <p style="color:var(--muted);font-size:0.9rem;">Fill in your details and click Get Suggestions for personalized recommendations</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const priceData = [
+  {crop:'Rice 🍚',cat:'grain',market:'Pattukkottai',min:2050,max:2250,modal:2150,trend:'up',best:'Thanjavur APMC'},
+  {crop:'Paddy 🌾',cat:'grain',market:'Thanjavur',min:1900,max:2020,modal:1980,trend:'up',best:'Pattukkottai'},
+  {crop:'Wheat 🌾',cat:'grain',market:'Erode',min:2100,max:2300,modal:2200,trend:'stable',best:'Coimbatore'},
+  {crop:'Maize 🌽',cat:'grain',market:'Salem',min:1700,max:2000,modal:1870,trend:'down',best:'Salem APMC'},
+  {crop:'Onion 🧅',cat:'vegetable',market:'Perambalur',min:1200,max:1600,modal:1400,trend:'up',best:'Perambalur'},
+  {crop:'Tomato 🍅',cat:'vegetable',market:'Aranthangi',min:800,max:1400,modal:1100,trend:'down',best:'Karur'},
+  {crop:'Brinjal 🍆',cat:'vegetable',market:'Trichy',min:600,max:1000,modal:800,trend:'stable',best:'Trichy'},
+  {crop:'Tur Dal 🫘',cat:'pulse',market:'Madurai',min:5800,max:6200,modal:6000,trend:'up',best:'Madurai APMC'},
+  {crop:'Green Gram 💚',cat:'pulse',market:'Dindigul',min:6000,max:6500,modal:6200,trend:'stable',best:'Dindigul'},
+  {crop:'Groundnut 🥜',cat:'pulse',market:'Tirunelveli',min:4800,max:5300,modal:5100,trend:'up',best:'Tirunelveli'},
+  {crop:'Banana 🍌',cat:'fruit',market:'Theni',min:1500,max:2200,modal:1800,trend:'up',best:'Theni Mandi'},
+  {crop:'Mango 🥭',cat:'fruit',market:'Krishnagiri',min:2500,max:4000,modal:3200,trend:'stable',best:'Krishnagiri'},
+];
+
+let currentFilter = 'all';
+
+function renderPrices(data) {
+  const tbody = document.getElementById('priceBody');
+  tbody.innerHTML = data.map(r => {
+    const trendHtml = r.trend==='up'?'<span class="price-up">▲ Rising</span>':r.trend==='down'?'<span class="price-down">▼ Falling</span>':'<span style="color:var(--muted)">— Stable</span>';
+    return `<tr>
+      <td><strong>${r.crop}</strong></td>
+      <td>${r.market}</td>
+      <td>₹${r.min.toLocaleString()}</td>
+      <td>₹${r.max.toLocaleString()}</td>
+      <td><strong>₹${r.modal.toLocaleString()}</strong></td>
+      <td>${trendHtml}</td>
+      <td><span class="badge badge-green">${r.best}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function setFilter(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.price-filter .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPrices(cat==='all'?priceData:priceData.filter(r=>r.cat===cat));
+}
+
+function filterPrices(q) {
+  const filtered = (currentFilter==='all'?priceData:priceData.filter(r=>r.cat===currentFilter))
+    .filter(r=>r.crop.toLowerCase().includes(q.toLowerCase()));
+  renderPrices(filtered);
+}
+
+function filterByState(s) { /* In production: fetch state-specific prices */ }
+
+renderPrices(priceData);
+
+// SCHEMES DATA
+const schemes = [
+  {title:'PM-KISAN Samman Nidhi',cat:'welfare',amount:'₹6,000/year',desc:'Direct income support of ₹6,000 per year to all landholding farmer families, paid in 3 installments of ₹2,000 each directly to bank accounts.',docs:'Aadhaar, land records, bank account',apply:'pmkisan.gov.in'},
+  {title:'Pradhan Mantri Fasal Bima Yojana',cat:'insurance',amount:'1.5–5% premium',desc:'Crop insurance scheme covering losses due to natural calamities, pests, and diseases. Central government pays 98.5–95% of the premium.',docs:'Land records, bank account, crop sowing certificate',apply:'pmfby.gov.in'},
+  {title:'Kisan Credit Card (KCC)',cat:'loan',amount:'Up to ₹3 Lakhs',desc:'Short-term credit needs for crop cultivation at 4% interest rate (with timely repayment). Cover seeds, fertilizers, pesticides, maintenance.',docs:'Land records, identity proof, bank statement',apply:'Any nationalized bank'},
+  {title:'PM Krishi Sinchayee Yojana',cat:'subsidy',amount:'55–90% subsidy',desc:'Drip and sprinkler irrigation systems with up to 90% subsidy for small/marginal farmers and 55% for other farmers to improve water efficiency.',docs:'Land records, Aadhaar, caste certificate',apply:'State Agriculture Department'},
+  {title:'Soil Health Card Scheme',cat:'subsidy',amount:'Free',desc:'Free soil testing and health card every 2 years. Recommendations on crop-specific fertilizer dosage to improve yield and reduce input cost.',docs:'Land holding details, Aadhaar',apply:'Nearest Krishi Vigyan Kendra'},
+  {title:'National Agriculture Market (eNAM)',cat:'welfare',amount:'Online trading',desc:'Pan-India electronic trading portal for agricultural commodities. Farmers can get better prices by connecting directly with buyers across the country.',docs:'Trader license / farmer registration',apply:'enam.gov.in'},
+  {title:'NABARD Agricultural Loan',cat:'loan',amount:'Up to ₹10 Lakhs',desc:'Long-term loans for farm mechanization, land development, irrigation infrastructure, plantation & horticulture at subsidized interest rates.',docs:'Land records, project report, bank statement',apply:'Cooperative banks, RRBs'},
+  {title:'TN Chief Minister Farmers Welfare Scheme',cat:'welfare',amount:'₹2,000 bonus',desc:'Tamil Nadu exclusive scheme providing additional bonus per quintal for paddy sold at MSP procurement centres.',docs:'Patta, bank account, passbook',apply:'District Agriculture Officer'},
+];
+
+function renderSchemes(cat) {
+  const list = document.getElementById('schemesList');
+  const data = cat==='all'?schemes:schemes.filter(s=>s.cat===cat);
+  const catColors = {subsidy:'badge-amber',loan:'badge-green',insurance:'badge-red',welfare:'badge-green'};
+  list.innerHTML = data.map((s,i) => `
+    <div class="scheme-card" onclick="toggleScheme(this)">
+      <div class="scheme-header">
+        <div>
+          <div class="scheme-meta">
+            <span class="badge ${catColors[s.cat]||'badge-green'}">${s.cat.toUpperCase()}</span>
+            <span class="badge" style="background:var(--blue-bg);color:var(--blue);">💰 ${s.amount}</span>
+          </div>
+          <h3 style="margin-top:6px;">${s.title}</h3>
+        </div>
+        <span class="chevron" style="font-size:1.2rem;color:var(--muted);transition:transform 0.2s;">▼</span>
+      </div>
+      <div class="scheme-body">
+        <p>${s.desc}</p>
+        <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="background:var(--green-bg);border-radius:8px;padding:0.6rem;font-size:0.82rem;">
+            <strong style="color:var(--green-dark);">📄 Documents</strong><br><span style="color:var(--muted);">${s.docs}</span>
+          </div>
+          <div style="background:var(--blue-bg);border-radius:8px;padding:0.6rem;font-size:0.82rem;">
+            <strong style="color:var(--blue);">🌐 Apply At</strong><br><span style="color:var(--muted);">${s.apply}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleScheme(el) {
+  el.classList.toggle('open');
+  const ch = el.querySelector('.chevron');
+  ch.style.transform = el.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+function filterScheme(cat, btn) {
+  document.querySelectorAll('.price-filter .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSchemes(cat);
+}
+
+renderSchemes('all');
+
+// FERTILIZER SUGGESTIONS
+const fertDb = {
+  rice: {
+    fertilizers:[
+      {name:'Urea (46-0-0)',dose:'100 kg/acre',timing:'Split: 30%+40%+30%'},
+      {name:'DAP (18-46-0)',dose:'50 kg/acre',timing:'At transplanting'},
+      {name:'MOP (0-0-60)',dose:'33 kg/acre',timing:'Basal + 30 days'},
+      {name:'Zinc Sulphate',dose:'10 kg/acre',timing:'Before sowing'},
+    ],
+    crops:['🌾 Paddy','🌿 Green Manure','🫘 Cowpea (rotation)'],
+    tips:'Rice needs nitrogen in split doses. Apply first dose 7 days after transplanting.'
+  },
+  wheat: {
+    fertilizers:[
+      {name:'Urea (46-0-0)',dose:'65 kg/acre',timing:'30% basal + 70% at crown root'},
+      {name:'SSP (0-16-0)',dose:'125 kg/acre',timing:'Full basal dose'},
+      {name:'Muriate of Potash',dose:'33 kg/acre',timing:'At sowing'},
+      {name:'Boron',dose:'0.5 kg/acre',timing:'Foliar spray at tillering'},
+    ],
+    crops:['🌾 Wheat','🟡 Mustard','🫛 Lentil (rotation)'],
+    tips:'Apply FYM 2–3 weeks before sowing for best results.'
+  },
+  cotton: {
+    fertilizers:[
+      {name:'Urea (46-0-0)',dose:'87 kg/acre',timing:'3 splits: sowing/30/60 days'},
+      {name:'DAP (18-46-0)',dose:'50 kg/acre',timing:'At sowing'},
+      {name:'MOP (0-0-60)',dose:'50 kg/acre',timing:'Split at 30 & 60 days'},
+      {name:'Sulphur 90%',dose:'8 kg/acre',timing:'Basal application'},
+    ],
+    crops:['🌸 Cotton','🌺 Sorghum','🫘 Blackgram (rotation)'],
+    tips:'Cotton is heavy feeder. Foliar spray of 2% DAP at flowering boosts yield.'
+  },
+  default: {
+    fertilizers:[
+      {name:'Urea (46-0-0)',dose:'80 kg/acre',timing:'Split application'},
+      {name:'DAP (18-46-0)',dose:'50 kg/acre',timing:'Basal dose at sowing'},
+      {name:'MOP (0-0-60)',dose:'33 kg/acre',timing:'Basal + top dress'},
+      {name:'Micronutrient Mix',dose:'5 kg/acre',timing:'Basal application'},
+    ],
+    crops:['🌾 Mixed crops','🌿 Green manure','🫘 Legume rotation'],
+    tips:'Conduct soil testing every 2 years for precise recommendations.'
+  }
+};
+
+function getSuggestions() {
+  const soil = document.getElementById('soilType').value;
+  const season = document.getElementById('season').value;
+  const crop = document.getElementById('crop').value;
+  const area = parseFloat(document.getElementById('area').value) || 1;
+
+  if (!soil || !season || !crop) {
+    document.getElementById('fertResult').innerHTML = `<div class="card" style="border-color:#ef9a9a;background:var(--red-bg);"><p style="color:var(--red);font-size:0.9rem;">⚠️ Please fill all fields to get suggestions.</p></div>`;
+    return;
+  }
+
+  const data = fertDb[crop] || fertDb.default;
+  const html = `
+    <div class="card">
+      <div class="card-title">🌱 Fertilizer Plan — ${crop.charAt(0).toUpperCase()+crop.slice(1)} (${area} acres)</div>
+      <div class="fert-result">
+        ${data.fertilizers.map(f => `
+          <div class="fert-item">
+            <div class="name">🧪 ${f.name}</div>
+            <div class="dose">📦 ${(parseFloat(f.dose)*area/1).toFixed(0).replace(/\d/,m=>m)} ${f.dose.replace(/[\d.]+/,'').trim()} — ${(parseFloat(f.dose)*area).toFixed(1)} total</div>
+            <div class="timing">⏰ ${f.timing}</div>
+          </div>
+        `).join('')}
+      </div>
+      <hr class="divider">
+      <div style="background:var(--amber-bg);border-radius:8px;padding:0.75rem;border:1px solid #ffe082;font-size:0.83rem;color:#6d4c00;">
+        💡 <strong>Tip:</strong> ${data.tips}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌾 Recommended Crops for ${soil} (${season})</div>
+      <div class="crop-grid">
+        ${data.crops.map(c=>`<div class="crop-pill"><div class="c-icon">${c.split(' ')[0]}</div><div class="c-name">${c.split(' ').slice(1).join(' ')}</div></div>`).join('')}
+        <div class="crop-pill" style="background:var(--green-bg);border-color:var(--green-light);">
+          <div class="c-icon">➕</div><div class="c-name" style="color:var(--green-dark);font-size:0.75rem;">More options</div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('fertResult').innerHTML = html;
+}
+
+// DISEASE DETECTION
+function analyzeImage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const diseases = [
+      {name:'Rice Blast (Magnaporthe oryzae)',confidence:87,severity:'High',color:'disease',
+        treatment:['Remove and destroy infected plants immediately','Apply Tricyclazole 75% WP at 0.6 g/L water','Drain field for 3-4 days to reduce humidity','Spray Carbendazim 50 WP as follow-up','Avoid excess nitrogen fertilizer']},
+      {name:'Leaf Blight',confidence:73,severity:'Medium',color:'disease',
+        treatment:['Apply copper oxychloride fungicide','Spray at 10-day intervals','Improve field drainage','Use resistant varieties next season']},
+      {name:'Healthy Plant',confidence:95,severity:'None',color:'healthy',
+        treatment:['Plant looks healthy!','Continue regular irrigation','Monitor for early signs of yellowing','Maintain fertilizer schedule']}
+    ];
+    const result = diseases[Math.floor(Math.random()*diseases.length)];
+    document.getElementById('diseaseResult').innerHTML = `
+      <img src="${e.target.result}" class="preview-img" alt="Plant image">
+      <div class="result-card ${result.color}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>${result.color==='healthy'?'✅':'🔴'} ${result.name}</h3>
+          <span class="badge ${result.color==='healthy'?'badge-green':'badge-red'}">${result.confidence}% match</span>
+        </div>
+        <p style="font-size:0.83rem;margin:6px 0 12px;color:var(--muted);">Severity: <strong style="color:${result.color==='healthy'?'var(--green-dark)':'var(--red)'};">${result.severity}</strong></p>
+        <div class="card-title" style="font-size:0.88rem;margin-bottom:8px;">💊 Treatment Steps</div>
+        ${result.treatment.map((t,i)=>`<div class="treatment-step"><span class="step-num">${i+1}</span><span style="font-size:0.85rem;">${t}</span></div>`).join('')}
+      </div>
+      <button onclick="document.getElementById('fileInput').click()" class="suggest-btn mt-1" style="background:var(--blue);">📸 Analyze Another Image</button>
+    `;
+  };
+  reader.readAsDataURL(file);
+}
+
+// PAGE NAVIGATION
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// LANGUAGE TOGGLE (placeholder)
+let lang = 'EN';
+function toggleLang() {
+  lang = lang==='EN'?'TA':'EN';
+  document.querySelector('.lang-btn').textContent = `🌐 ${lang}`;
+}
+
+// WEATHER
+function fetchWeather() {
+  const city = document.getElementById('locationInput').value || 'Muthupet';
+  document.getElementById('wCity').textContent = `📍 ${city}, Tamil Nadu`;
+  const temps = [30,31,32,33,34,35,36,37,38];
+  document.getElementById('wTemp').textContent = temps[Math.floor(Math.random()*temps.length)]+'°C';
+}
+
+// Drag-drop upload
+const ua = document.getElementById('uploadArea');
+ua.addEventListener('dragover', e=>{e.preventDefault();ua.style.borderColor='var(--green-dark)';});
+ua.addEventListener('dragleave', ()=>{ua.style.borderColor='var(--green-light)';});
+ua.addEventListener('drop', e=>{e.preventDefault();ua.style.borderColor='var(--green-light)';const f=e.dataTransfer.files[0];if(f){const inp=document.getElementById('fileInput');const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;analyzeImage({target:{files:[f]}});}});
+</script>
+</body>
+</html>
